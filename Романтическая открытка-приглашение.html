@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>У меня есть план на сегодня 💌✨</title>
+  <!-- Подключение Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Подключение шрифтов Inter и Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      /* Сочный розово-малиново-лавандовый градиент на старте (конверт) */
+      background: linear-gradient(145deg, #ec4899 0%, #c084fc 50%, #8b5cf6 100%);
+      transition: background 1s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    /* Сочный романтичный пастельно-розовый, персиковый и лавандовый градиент после открытия */
+    body.pastel-bg {
+      background: linear-gradient(135deg, #fbcfe8 0%, #f5d0fe 32%, #fed7aa 68%, #fecdd3 100%);
+      background-size: 200% 200%;
+      animation: gradientShift 12s ease infinite;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* ================= ПАРЯЩИЕ СЕРДЕЧКИ И ИСКОРКИ НА ФОНЕ ================= */
+    .floating-bg-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .float-heart {
+      position: absolute;
+      bottom: -40px;
+      opacity: 0;
+      animation: floatUp linear infinite;
+      user-select: none;
+      filter: drop-shadow(0 2px 6px rgba(236, 72, 153, 0.2));
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg) scale(0.7);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.72;
+      }
+      85% {
+        opacity: 0.65;
+      }
+      100% {
+        transform: translateY(-110dvh) translateX(var(--sway, 25px)) rotate(var(--rot, 25deg)) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    /* ================= ЭКРАН 0: РОМАНТИЧНЫЙ КОНВЕРТ И ПЕЧАТЬ ================= */
+    .envelope-scene {
+      perspective: 1200px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: min(344px, 88vw);
+      height: 230px;
+      margin: 0 auto;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    }
+
+    /* Задняя стенка конверта (нежно-розовая) */
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #fbcfe8 0%, #f9a8d4 100%);
+      border-radius: 20px;
+      box-shadow: 0 25px 55px -10px rgba(131, 24, 67, 0.42);
+    }
+
+    /* Карточка внутри конверта */
+    .envelope-letter {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      height: 196px;
+      background: linear-gradient(180deg, #ffffff 0%, #fff1f2 100%);
+      border-radius: 14px;
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(219, 39, 119, 0.14);
+      border: 1px solid #ffe4e6;
+      z-index: 2;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-open .envelope-letter {
+      transform: translateY(-114px);
+      transition-delay: 0.35s;
+    }
+
+    /* Боковые и нижний клапаны конверта (нежно-розовый перламутр) */
+    .envelope-front-left {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+      clip-path: polygon(0 0, 52% 52%, 0 100%);
+      border-radius: 20px 0 0 20px;
+      pointer-events: none;
+    }
+
+    .envelope-front-right {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: linear-gradient(225deg, #fce7f3 0%, #fbcfe8 100%);
+      clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+      border-radius: 0 20px 20px 0;
+      pointer-events: none;
+    }
+
+    .envelope-front-bottom {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      background: linear-gradient(180deg, #fbcfe8 0%, #fdf2f8 100%);
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+      border-radius: 0 0 20px 20px;
+      filter: drop-shadow(0 -3px 8px rgba(190, 24, 93, 0.15));
+      pointer-events: none;
+    }
+
+    /* Верхний треугольный клапан конверта */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 136px;
+      z-index: 5;
+      background: linear-gradient(180deg, #fff1f2 0%, #fbcfe8 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 96%);
+      border-radius: 20px 20px 0 0;
+      transform-origin: top center;
+      transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s linear 0.25s;
+      filter: drop-shadow(0 6px 12px rgba(157, 23, 77, 0.18));
+      pointer-events: none;
+    }
+
+    .envelope-open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* Золотисто-розовая сургучная печать с сердечком */
+    .wax-seal-btn {
+      position: absolute;
+      top: 120px;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 72px;
+      height: 72px;
+      z-index: 10;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      padding: 0;
+      outline: none;
+    }
+
+    .wax-ripple {
+      position: absolute;
+      inset: -9px;
+      border-radius: 9999px;
+      border: 2px solid rgba(255, 241, 242, 0.75);
+      animation: pulseRing 1.9s infinite cubic-bezier(0.24, 0, 0.38, 1);
+      pointer-events: none;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.88); opacity: 0.9; }
+      100% { transform: scale(1.48); opacity: 0; }
+    }
+
+    .wax-half-left, .wax-half-right {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 28%, #fde68a 0%, #f472b6 48%, #db2777 88%, #be185d 100%);
+      box-shadow:
+        inset 0 2px 5px rgba(255, 255, 255, 0.65),
+        inset 0 -3px 7px rgba(131, 24, 67, 0.45),
+        0 10px 22px rgba(157, 23, 77, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.45s ease 0.25s;
+    }
+
+    .wax-half-left {
+      clip-path: polygon(0 0, 52% 0, 46% 35%, 54% 68%, 48% 100%, 0 100%);
+    }
+
+    .wax-half-right {
+      clip-path: polygon(52% 0, 100% 0, 100% 100%, 48% 100%, 54% 68%, 46% 35%);
+    }
+
+    .wax-inner-ring {
+      width: 54px;
+      height: 54px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(254, 243, 199, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fffbeb;
+      font-size: 21px;
+      text-shadow: 0 1px 3px rgba(131, 24, 67, 0.45);
+    }
+
+    .seal-broken .wax-ripple {
+      display: none;
+    }
+
+    .seal-broken .wax-half-left {
+      transform: translate(-24px, 18px) rotate(-25deg);
+      opacity: 0;
+    }
+
+    .seal-broken .wax-half-right {
+      transform: translate(24px, 18px) rotate(25deg);
+      opacity: 0;
+    }
+
+    /* ================= ОСНОВНЫЕ КАРТОЧКИ И АНИМАЦИИ ================= */
+    .main-card {
+      position: relative;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: 32px;
+      box-shadow:
+        0 22px 55px rgba(219, 39, 119, 0.16),
+        0 6px 20px rgba(168, 85, 247, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.98);
+    }
+
+    .btn-gradient {
+      background: linear-gradient(100deg, #f472b6 0%, #e879f9 48%, #fb7185 100%);
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(131, 24, 67, 0.2);
+      box-shadow: 0 8px 22px rgba(236, 72, 153, 0.32);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-gradient:hover:not(:disabled) {
+      transform: translateY(-1.5px);
+      box-shadow: 0 12px 28px rgba(236, 72, 153, 0.42);
+    }
+
+    .btn-gradient:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-gradient:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    @keyframes stepSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .step-enter {
+      animation: stepSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* ================= АНИМАЦИЯ КОШАЧЬЕЙ ЛАПКИ (ШАГ 2) ================= */
+    .cat-paw-grabber {
+      position: absolute;
+      right: -140px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 135px;
+      height: 54px;
+      z-index: 30;
+      pointer-events: none;
+      transition: right 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cat-paw-grabber.grabbing {
+      right: -12px;
+    }
+
+    .no-option-wrapper {
+      position: relative;
+      transition: transform 0.55s cubic-bezier(0.55, 0.055, 0.675, 0.19), opacity 0.45s ease, max-height 0.45s ease 0.35s, margin 0.45s ease 0.35s;
+      max-height: 90px;
+    }
+
+    .no-option-wrapper.dragged-away {
+      transform: translateX(135%);
+      opacity: 0;
+    }
+
+    .no-option-wrapper.collapsed {
+      max-height: 0;
+      margin: 0 !important;
+      overflow: hidden;
+    }
+
+    /* ================= ПЛАВНОЕ РАСКРЫТИЕ ПОЛЯ «СВОЙ ВАРИАНТ» ================= */
+    .custom-plan-drawer {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, margin-top 0.3s ease;
+      margin-top: 0;
+    }
+
+    .custom-plan-drawer.open {
+      max-height: 110px;
+      opacity: 1;
+      margin-top: 10px;
+    }
+
+    /* ================= КУПОН НА БЕЗЛИМИТНЫЕ ОБНИМАШКИ ================= */
+    .hug-coupon {
+      position: relative;
+      background: linear-gradient(135deg, #fffbeb 0%, #fff1f2 52%, #fdf2f8 100%);
+      border: 1.5px dashed #f472b6;
+      border-radius: 20px;
+      box-shadow: 0 10px 26px rgba(236, 72, 153, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      overflow: hidden;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    .hug-coupon.activated {
+      border-style: solid;
+      border-color: #ec4899;
+      background: linear-gradient(135deg, #fef3c7 0%, #fce7f3 55%, #fae8ff 100%);
+    }
+
+    /* Полукруглые вырезы по краям как у настоящего билетика */
+    .coupon-notch-left,
+    .coupon-notch-right {
+      position: absolute;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #fff8fa;
+      border: 1.5px dashed #f472b6;
+      transform: translateY(-50%);
+      z-index: 5;
+    }
+
+    .coupon-notch-left {
+      left: -10px;
+    }
+
+    .coupon-notch-right {
+      right: -10px;
+    }
+
+    .hug-coupon.activated .coupon-notch-left,
+    .hug-coupon.activated .coupon-notch-right {
+      border-style: solid;
+      border-color: #ec4899;
+    }
+
+    @keyframes stampPop {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(2.2) rotate(-18deg);
+      }
+      70% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.92) rotate(-8deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1) rotate(-10deg);
+      }
+    }
+
+    .coupon-stamp {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-10deg);
+      border: 2.5px solid #db2777;
+      color: #be185d;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 4px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      box-shadow: 0 6px 16px rgba(219, 39, 119, 0.25);
+      pointer-events: none;
+      z-index: 15;
+      animation: stampPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* ================= IOS ПУШ-УВЕДОМЛЕНИЕ ================= */
+    .ios-push {
+      position: fixed;
+      top: -115px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(375px, 92vw);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: 22px;
+      padding: 12px 14px;
+      box-shadow: 0 18px 40px rgba(157, 23, 77, 0.22), 0 0 0 1px rgba(255, 228, 230, 0.9);
+      z-index: 60;
+      transition: top 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ios-push.show {
+      top: 14px;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translate(0, 0) scale(0.6) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--tx), var(--ty)) scale(1.2) rotate(var(--rot));
+        opacity: 0;
+      }
+    }
+
+    .confetti-piece {
+      position: fixed;
+      pointer-events: none;
+      z-index: 55;
+      animation: confettiFall 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(1.5deg); }
+    }
+    .kitty-bob {
+      animation: gentleBob 3.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4">
+
+  <!-- Слой с парящими сердечками и искорками -->
+  <div id="floatingHeartsLayer" class="floating-bg-layer"></div>
+
+  <!-- iOS-стиль уведомление сверху на финальном экране -->
+  <div id="iosNotification" class="ios-push flex items-center gap-3">
+    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500 via-rose-500 to-purple-500 flex items-center justify-center text-white text-lg shrink-0 shadow-sm">
+      💌
+    </div>
+    <div class="flex-1 min-w-0 text-left">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold text-slate-900">План на сегодня ✨</span>
+        <span class="text-[11px] text-rose-400 font-medium">сейчас</span>
+      </div>
+      <p id="iosPushSubtitle" class="text-xs text-slate-600 truncate mt-0.5">
+        💖 Новый ответ • Сегодня вместе
+      </p>
+    </div>
+  </div>
+
+  <!-- Всплывающий тост снизу -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-rose-950/90 text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-300 translate-y-3">
+    Скопировано!
+  </div>
+
+  <!-- ==================== ЭКРАН 0: КОНВЕРТ ==================== -->
+  <div id="envelopeScreen" class="w-full max-w-md flex flex-col items-center justify-center py-8 transition-opacity duration-500">
+    <div class="envelope-scene w-full flex flex-col items-center">
+      <div id="envelopeWrapper" class="envelope-wrapper">
+        <div class="envelope-back"></div>
+
+        <!-- Выезжающая карточка -->
+        <div class="envelope-letter flex flex-col items-center justify-start pt-4">
+          <span class="text-[10px] font-bold tracking-[0.16em] text-pink-500 uppercase mb-1.5">
+            ДЛЯ ТЕБЯ 💖
+          </span>
+          <p class="font-serif-display text-[17px] font-bold text-slate-800 leading-snug">
+            Привет, заюш!<br>У меня есть план на сегодня 💌✨
+          </p>
+          <div class="flex items-center gap-1.5 mt-2.5 text-xs text-pink-400">
+            <span>🌸</span>
+            <div class="w-8 h-0.5 bg-pink-200 rounded-full"></div>
+            <span>🐾</span>
+          </div>
+        </div>
+
+        <div class="envelope-front-left"></div>
+        <div class="envelope-front-right"></div>
+        <div class="envelope-front-bottom"></div>
+        <div class="envelope-flap"></div>
+
+        <!-- Золотисто-розовая сургучная печать с сердечком -->
+        <button id="waxSealBtn" onclick="openEnvelope()" aria-label="Нажми на печать" class="wax-seal-btn group">
+          <span class="wax-ripple"></span>
+          <span class="wax-half-left">
+            <span class="wax-inner-ring">💖</span>
+          </span>
+          <span class="wax-half-right">
+            <span class="wax-inner-ring">💖</span>
+          </span>
+        </button>
+      </div>
+
+      <p id="sealHint" class="mt-8 text-white text-base font-semibold tracking-wide drop-shadow-sm animate-pulse">
+        Нажми на печать 💌
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== ОСНОВНОЙ ИНТЕРФЕЙС ШАГОВ ==================== -->
+  <div id="appContainer" class="hidden w-full max-w-[410px] flex-col gap-3.5 my-auto relative z-10">
+
+    <!-- Верхняя панель с кнопкой Назад и прогресс-баром -->
+    <div id="topBar" class="w-full bg-white/90 backdrop-blur-md rounded-2xl px-4 py-3 shadow-sm border border-pink-100 flex items-center gap-3">
+      <button
+        id="backBtn"
+        onclick="goPrevStep()"
+        aria-label="Назад"
+        class="hidden w-7 h-7 rounded-full hover:bg-pink-50 flex items-center justify-center text-pink-600 transition-colors cursor-pointer shrink-0"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <!-- Полоска прогресса -->
+      <div class="flex-1 h-2 bg-pink-100/80 rounded-full overflow-hidden">
+        <div id="progressFill" class="h-full bg-gradient-to-r from-pink-400 via-fuchsia-400 to-purple-500 rounded-full transition-all duration-500" style="width: 25%;"></div>
+      </div>
+
+      <span id="stepCounter" class="text-xs font-bold text-pink-500 tabular-nums shrink-0">
+        1 / 4 💖
+      </span>
+    </div>
+
+    <!-- ==================== ШАГ 1/4: ПРИВЕТСТВИЕ + МИЛЫЙ КОТЁНОК ==================== -->
+    <section id="step1" class="main-card p-6 sm:p-7 text-center step-enter">
+      <!-- Милый анимированный SVG-котёнок с розовым бантиком -->
+      <div class="relative w-36 h-36 mx-auto mb-4 flex items-center justify-center">
+        <div class="absolute inset-2 rounded-full bg-gradient-to-tr from-pink-200/70 via-rose-100/80 to-amber-100/70 blur-md"></div>
+        <div class="relative w-32 h-32 drop-shadow-md kitty-bob">
+          <svg viewBox="0 0 200 200" class="w-full h-full">
+            <path d="M58 175 C52 142, 66 118, 100 118 C134 118, 148 142, 142 175 Z" fill="#e5d4c0"/>
+            <path d="M74 175 C72 150, 82 132, 100 132 C118 132, 128 150, 126 175 Z" fill="#faf5ef"/>
+            <path d="M50 84 L42 42 L80 62 Z" fill="#c8b094" stroke="#b09678" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M54 78 L49 51 L73 64 Z" fill="#fbcfe8"/>
+            <path d="M150 84 L158 42 L120 62 Z" fill="#c8b094" stroke="#b09678" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M146 78 L151 51 L127 64 Z" fill="#fbcfe8"/>
+            <ellipse cx="100" cy="96" rx="54" ry="44" fill="#dfcbb4"/>
+            <ellipse cx="100" cy="103" rx="46" ry="35" fill="#f3e7d8"/>
+            <circle cx="79" cy="95" r="11.5" fill="#23192d"/>
+            <circle cx="121" cy="95" r="11.5" fill="#23192d"/>
+            <circle cx="75.5" cy="91" r="4" fill="#ffffff"/>
+            <circle cx="117.5" cy="91" r="4" fill="#ffffff"/>
+            <ellipse cx="64" cy="107" rx="8" ry="4.5" fill="#f9a8d4" opacity="0.65"/>
+            <ellipse cx="136" cy="107" rx="8" ry="4.5" fill="#f9a8d4" opacity="0.65"/>
+            <path d="M95 106 Q100 103 105 106 L100 111 Z" fill="#f472b6"/>
+            <path d="M100 111 Q94 117 89 113 M100 111 Q106 117 111 113" fill="none" stroke="#6b5344" stroke-width="2.2" stroke-linecap="round"/>
+            <g transform="translate(136, 56) rotate(18)">
+              <path d="M0 0 C-14 -12, -20 8, 0 3 C20 8, 14 -12, 0 0 Z" fill="#f9a8d4" stroke="#ec4899" stroke-width="1.2"/>
+              <circle cx="0" cy="1.5" r="3.5" fill="#db2777"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <p class="text-[11px] font-bold tracking-[0.16em] text-pink-500 uppercase mb-1.5">
+        ПРИВЕТ, ЗАЮШ! 💖
+      </p>
+      <h1 class="font-serif-display text-2xl sm:text-[26px] font-bold text-slate-900 leading-tight mb-6">
+        У меня есть план на сегодня 💌✨
+      </h1>
+
+      <button
+        onclick="goToStep(2)"
+        class="btn-gradient w-full py-3.5 px-6 rounded-full font-semibold text-base flex items-center justify-center gap-2 cursor-pointer"
+      >
+        <span>Открыть план</span>
+        <span>✨</span>
+      </button>
+    </section>
+
+    <!-- ==================== ШАГ 2/4: ГОТОВА ПРОВЕСТИ СЕГОДНЯШНИЙ ДЕНЬ ВМЕСТЕ? ==================== -->
+    <section id="step2" class="hidden main-card p-6 sm:p-7 text-center overflow-hidden">
+      <!-- Милый глазастый SVG-котик -->
+      <div class="relative w-32 h-32 mx-auto mb-3 flex items-center justify-center">
+        <div class="absolute inset-2 rounded-full bg-gradient-to-tr from-rose-200/70 via-pink-100/80 to-purple-100/70 blur-md"></div>
+        <div class="relative w-28 h-28 drop-shadow-md kitty-bob">
+          <svg viewBox="0 0 200 200" class="w-full h-full">
+            <path d="M62 146 Q100 165 138 146 L146 172 Q100 186 54 172 Z" fill="#fce7f3" stroke="#f9a8d4" stroke-width="2"/>
+            <path d="M52 84 L44 38 L84 60 Z" fill="#94a3b8"/>
+            <path d="M148 84 L156 38 L116 60 Z" fill="#94a3b8"/>
+            <ellipse cx="100" cy="98" rx="54" ry="46" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+            <path d="M52 82 C54 55, 86 50, 96 68 C84 72, 66 76, 52 82 Z" fill="#94a3b8"/>
+            <path d="M148 82 C146 55, 114 50, 104 68 C116 72, 134 76, 148 82 Z" fill="#94a3b8"/>
+            <circle cx="77" cy="96" r="14" fill="#1e1b2e"/>
+            <circle cx="123" cy="96" r="14" fill="#1e1b2e"/>
+            <circle cx="72.5" cy="91" r="5" fill="#ffffff"/>
+            <circle cx="118.5" cy="91" r="5" fill="#ffffff"/>
+            <ellipse cx="100" cy="110" rx="5.5" ry="4" fill="#f472b6"/>
+            <path d="M100 114 Q93 121 87 116 M100 114 Q107 121 113 116" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
+            <ellipse cx="61" cy="110" rx="8" ry="4.5" fill="#f9a8d4" opacity="0.65"/>
+            <ellipse cx="139" cy="110" rx="8" ry="4.5" fill="#f9a8d4" opacity="0.65"/>
+          </svg>
+        </div>
+      </div>
+
+      <p class="text-[11px] font-bold tracking-[0.15em] text-pink-500 uppercase mb-1.5">
+        ОДИН НЕБОЛЬШОЙ ВОПРОС 💭
+      </p>
+      <h2 class="font-serif-display text-2xl sm:text-[25px] font-bold text-slate-900 leading-snug mb-5">
+        Готова провести сегодняшний день вместе? 🥰💖
+      </h2>
+
+      <!-- Варианты ответа -->
+      <div class="space-y-3 mb-6 text-left">
+        <!-- Вариант ДА -->
+        <button
+          id="yesOptionBtn"
+          onclick="selectYesOption()"
+          class="w-full p-3.5 rounded-2xl border-2 border-pink-100 bg-white hover:border-pink-400 transition-all flex items-center justify-between cursor-pointer shadow-xs"
+        >
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-pink-50 text-pink-500 flex items-center justify-center text-lg">
+              💖
+            </span>
+            <span class="font-semibold text-slate-800 text-sm sm:text-base">Да, с огромным удовольствием!</span>
+          </div>
+          <span id="yesRadioCircle" class="w-5 h-5 rounded-full border-2 border-pink-200 flex items-center justify-center transition-colors">
+            <svg id="yesCheckIcon" class="hidden w-3 h-3 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </span>
+        </button>
+
+        <!-- Вариант НЕТ (с пушистой кошачьей лапкой) -->
+        <div id="noOptionWrapper" class="no-option-wrapper">
+          <button
+            id="noOptionBtn"
+            onclick="triggerCatPawSteal()"
+            class="w-full p-3.5 rounded-2xl border-2 border-slate-100 bg-white hover:border-slate-200 transition-all flex items-center justify-between cursor-pointer"
+          >
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-slate-50 text-slate-500 flex items-center justify-center text-lg">
+                🙈
+              </span>
+              <span class="font-medium text-slate-600 text-sm sm:text-base">Нет 🙈</span>
+            </div>
+            <span class="w-5 h-5 rounded-full border-2 border-slate-200"></span>
+          </button>
+
+          <!-- Пушистая белая лапка с розовыми подушечками -->
+          <div id="catPaw" class="cat-paw-grabber">
+            <svg viewBox="0 0 150 64" class="w-full h-full drop-shadow-md">
+              <path d="M150 12 L42 12 C22 12, 12 20, 12 32 C12 44, 22 52, 42 52 L150 52 Z" fill="#ffffff" stroke="#fbcfe8" stroke-width="1.5"/>
+              <circle cx="22" cy="20" r="8" fill="#ffffff" stroke="#fbcfe8" stroke-width="1.2"/>
+              <circle cx="17" cy="32" r="8.5" fill="#ffffff" stroke="#fbcfe8" stroke-width="1.2"/>
+              <circle cx="22" cy="44" r="8" fill="#ffffff" stroke="#fbcfe8" stroke-width="1.2"/>
+              <ellipse cx="23" cy="20" rx="4" ry="3" fill="#f9a8d4"/>
+              <ellipse cx="18" cy="32" rx="4.5" ry="3.2" fill="#f9a8d4"/>
+              <ellipse cx="23" cy="44" rx="4" ry="3" fill="#f9a8d4"/>
+              <path d="M36 25 C43 23, 46 28, 46 32 C46 36, 43 41, 36 39 C31 37, 31 27, 36 25 Z" fill="#f472b6"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <button
+        id="step2NextBtn"
+        disabled
+        onclick="goToStep(3)"
+        class="btn-gradient w-full py-3.5 px-6 rounded-full font-semibold text-base flex items-center justify-center gap-2 cursor-pointer"
+      >
+        <span>Продолжить</span>
+        <span>💕</span>
+      </button>
+    </section>
+
+    <!-- ==================== ШАГ 3/4: ВОПРОС ПРО ОДНО СЛОВО + ВЛЮБЛЁННЫЕ КОТИКИ ==================== -->
+    <section id="step3" class="hidden main-card p-6 sm:p-7 text-center">
+      <!-- Милая SVG-иллюстрация парочки влюблённых котиков с сердечком -->
+      <div class="relative w-36 h-28 mx-auto mb-3 flex items-center justify-center">
+        <div class="absolute inset-1 rounded-full bg-gradient-to-tr from-pink-200/80 via-fuchsia-100/80 to-rose-200/70 blur-md"></div>
+        <div class="relative w-36 h-28 kitty-bob">
+          <svg viewBox="0 0 220 150" class="w-full h-full drop-shadow-sm">
+            <!-- Левый котик (кремовый) -->
+            <g transform="translate(12, 16)">
+              <path d="M24 44 L18 14 L46 28 Z" fill="#d6bea2"/>
+              <path d="M27 40 L23 21 L41 30 Z" fill="#fbcfe8"/>
+              <path d="M76 44 L82 14 L54 28 Z" fill="#d6bea2"/>
+              <path d="M73 40 L77 21 L59 30 Z" fill="#fbcfe8"/>
+              <ellipse cx="50" cy="60" rx="34" ry="29" fill="#ead8c3"/>
+              <!-- Счастливые глазки-дуги -->
+              <path d="M33 56 Q39 49 45 56" fill="none" stroke="#23192d" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M55 56 Q61 49 67 56" fill="none" stroke="#23192d" stroke-width="2.6" stroke-linecap="round"/>
+              <ellipse cx="29" cy="66" rx="5.5" ry="3" fill="#f9a8d4" opacity="0.75"/>
+              <ellipse cx="71" cy="66" rx="5.5" ry="3" fill="#f9a8d4" opacity="0.75"/>
+              <path d="M47 64 Q50 62 53 64 L50 68 Z" fill="#f472b6"/>
+              <path d="M50 68 Q46 72 42 69 M50 68 Q54 72 58 69" fill="none" stroke="#6b5344" stroke-width="2" stroke-linecap="round"/>
+            </g>
+
+            <!-- Правый котик (бело-серый) -->
+            <g transform="translate(108, 18)">
+              <path d="M24 44 L18 14 L46 28 Z" fill="#94a3b8"/>
+              <path d="M27 40 L23 21 L41 30 Z" fill="#fbcfe8"/>
+              <path d="M76 44 L82 14 L54 28 Z" fill="#94a3b8"/>
+              <path d="M73 40 L77 21 L59 30 Z" fill="#fbcfe8"/>
+              <ellipse cx="50" cy="60" rx="34" ry="29" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+              <path d="M33 56 Q39 49 45 56" fill="none" stroke="#1e1b2e" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M55 56 Q61 49 67 56" fill="none" stroke="#1e1b2e" stroke-width="2.6" stroke-linecap="round"/>
+              <ellipse cx="29" cy="66" rx="5.5" ry="3" fill="#f9a8d4" opacity="0.75"/>
+              <ellipse cx="71" cy="66" rx="5.5" ry="3" fill="#f9a8d4" opacity="0.75"/>
+              <path d="M47 64 Q50 62 53 64 L50 68 Z" fill="#f472b6"/>
+              <path d="M50 68 Q46 72 42 69 M50 68 Q54 72 58 69" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+            </g>
+
+            <!-- Большое сердечко между ними сверху -->
+            <path d="M110 46 C110 46, 91 33, 91 20 C91 13, 97 9, 103 10 C106 11, 109 13, 110 16 C111 13, 114 11, 117 10 C123 9, 129 13, 129 20 C129 33, 110 46, 110 46 Z" fill="#ec4899" stroke="#ffffff" stroke-width="2"/>
+          </svg>
+        </div>
+      </div>
+
+      <p class="text-[11px] font-bold tracking-[0.15em] text-pink-500 uppercase mb-1.5">
+        НАШ МАЛЕНЬКИЙ СЕКРЕТ 🤭✨
+      </p>
+      <h2 class="font-serif-display text-xl sm:text-[22px] font-bold text-slate-900 leading-snug mb-4">
+        Какое одно слово заставит тебя улыбнуться, даже если ты вспоминаешь наш самый глупый спор? 🤭💭
+      </h2>
+
+      <div class="mb-5 text-left">
+        <input
+          type="text"
+          id="secretWordInput"
+          autocomplete="off"
+          placeholder="Впиши то самое слово... 💖"
+          class="w-full px-4 py-3.5 rounded-2xl bg-pink-50/50 border-2 border-pink-200 text-center text-base font-medium text-slate-800 placeholder:text-pink-300 focus:bg-white focus:outline-none focus:border-pink-400 focus:ring-4 focus:ring-pink-400/15 transition-all"
+        />
+        <p id="wordError" class="hidden text-center text-xs font-medium text-rose-500 mt-2">
+          Напиши хотя бы одно слово, мне очень интересно 🤭✨
+        </p>
+      </div>
+
+      <button
+        onclick="submitSecretWord()"
+        class="btn-gradient w-full py-3.5 px-6 rounded-full font-semibold text-base flex items-center justify-center gap-2 cursor-pointer"
+      >
+        <span>Дальше</span>
+        <span>🌸</span>
+      </button>
+    </section>
+
+    <!-- ==================== ШАГ 4/4: КУДА ОТПРАВИМСЯ СЕГОДНЯ? (5 ВАРИАНТОВ) ==================== -->
+    <section id="step4" class="hidden main-card p-5 sm:p-7 text-center">
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-pink-100/90 via-rose-100/90 to-purple-100/90 border border-pink-200/80 text-pink-600 text-xs font-bold tracking-wide mb-2.5 shadow-2xs">
+        <span>💖</span>
+        <span>ВЫБИРАЙ СЕРДЦЕМ</span>
+        <span>✨</span>
+      </div>
+
+      <h2 class="font-serif-display text-2xl sm:text-[26px] font-bold text-slate-900 leading-tight mb-4">
+        Куда отправимся сегодня? 🥰
+      </h2>
+
+      <!-- Список 5 вариантов -->
+      <div id="plansContainer" class="space-y-2.5 mb-5 text-left">
+        <!-- Вариант 1 -->
+        <button
+          type="button"
+          onclick="selectPlan(0)"
+          data-plan-idx="0"
+          class="plan-card w-full p-3.5 rounded-2xl border-2 border-pink-100/80 bg-white hover:border-pink-300 transition-all flex items-start gap-3 cursor-pointer"
+        >
+          <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-100 to-orange-100 flex items-center justify-center text-xl shrink-0 mt-0.5 shadow-2xs">🎬</span>
+          <div class="flex-1 min-w-0">
+            <div class="font-semibold text-slate-800 text-sm leading-snug">Сходить в кино 🎬🍿</div>
+            <div class="text-xs text-slate-500 mt-0.5 leading-relaxed">Выберем классный фильм, возьмём вкусный попкорн и устроимся поудобнее</div>
+          </div>
+          <span class="plan-radio w-5 h-5 rounded-full border-2 border-pink-200 flex items-center justify-center shrink-0 mt-1 transition-colors">
+            <svg class="hidden w-3 h-3 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </span>
+        </button>
+
+        <!-- Вариант 2 -->
+        <button
+          type="button"
+          onclick="selectPlan(1)"
+          data-plan-idx="1"
+          class="plan-card w-full p-3.5 rounded-2xl border-2 border-pink-100/80 bg-white hover:border-pink-300 transition-all flex items-start gap-3 cursor-pointer"
+        >
+          <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-100 to-pink-100 flex items-center justify-center text-xl shrink-0 mt-0.5 shadow-2xs">📸</span>
+          <div class="flex-1 min-w-0">
+            <div class="font-semibold text-slate-800 text-sm leading-snug">Сходить на выставку в Эрмитаж 📸🏛️</div>
+            <div class="text-xs text-slate-500 mt-0.5 leading-relaxed">Поделать совместные фотки (если для тебя это слишком — можем друг друга отдельно пофоткать, как раз обновим фотки для страниц)</div>
+          </div>
+          <span class="plan-radio w-5 h-5 rounded-full border-2 border-pink-200 flex items-center justify-center shrink-0 mt-1 transition-colors">
+            <svg class="hidden w-3 h-3 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </span>
+        </button>
+
+        <!-- Вариант 3 -->
+        <button
+          type="button"
+          onclick="selectPlan(2)"
+          data-plan-idx="2"
+          class="plan-card w-full p-3.5 rounded-2xl border-2 border-pink-100/80 bg-white hover:border-pink-300 transition-all flex items-start gap-3 cursor-pointer"
+        >
+          <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-100 to-pink-100 flex items-center justify-center text-xl shrink-0 mt-0.5 shadow-2xs">☕</span>
+          <div class="flex-1 min-w-0">
+            <div class="font-semibold text-slate-800 text-sm leading-snug">Посидеть у меня дома с фильмом и тёплым чаем ☕🍪🎬</div>
+            <div class="text-xs text-slate-500 mt-0.5 leading-relaxed">Уютный вечер вдвоём: посмотрим фильм и попьём тёплый чай с вкусняшками</div>
+          </div>
+          <span class="plan-radio w-5 h-5 rounded-full border-2 border-pink-200 flex items-center justify-center shrink-0 mt-1 transition-colors">
+            <svg class="hidden w-3 h-3 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </span>
+        </button>
+
+        <!-- Вариант 4 -->
+        <button
+          type="button"
+          onclick="selectPlan(3)"
+          data-plan-idx="3"
+          class="plan-card w-full p-3.5 rounded-2xl border-2 border-pink-100/80 bg-white hover:border-pink-300 transition-all flex items-start gap-3 cursor-pointer"
+        >
+          <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-fuchsia-100 to-violet-100 flex items-center justify-center text-xl shrink-0 mt-0.5 shadow-2xs">🛍️</span>
+          <div class="flex-1 min-w-0">
+            <div class="font-semibold text-slate-800 text-sm leading-snug">Походить по ТЦ и мерить разную одежду 🛍️👗✨</div>
+            <div class="text-xs text-slate-500 mt-0.5 leading-relaxed">Подберём классные образы, повеселимся в примерочных и круто проведём время</div>
+          </div>
+          <span class="plan-radio w-5 h-5 rounded-full border-2 border-pink-200 flex items-center justify-center shrink-0 mt-1 transition-colors">
+            <svg class="hidden w-3 h-3 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </span>
+        </button>
+
+        <!-- Вариант 5: Свой вариант -->
+        <div
+          data-plan-idx="4"
+          onclick="selectPlan(4)"
+          class="plan-card w-full p-3.5 rounded-2xl border-2 border-pink-100/80 bg-white hover:border-pink-300 transition-all cursor-pointer"
+        >
+          <div class="flex items-start gap-3">
+            <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-100 to-amber-100 flex items-center justify-center text-xl shrink-0 mt-0.5 shadow-2xs">✍️</span>
+            <div class="flex-1 min-w-0">
+              <div class="font-semibold text-slate-800 text-sm leading-snug">Свой вариант ✍️✨</div>
+              <div class="text-xs text-slate-500 mt-0.5 leading-relaxed">Предложи свою идею — сделаем так, как захочешь ты</div>
+            </div>
+            <span class="plan-radio w-5 h-5 rounded-full border-2 border-pink-200 flex items-center justify-center shrink-0 mt-1 transition-colors">
+              <svg class="hidden w-3 h-3 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </span>
+          </div>
+
+          <!-- Раскрывающееся поле для ввода своей идеи -->
+          <div id="customPlanDrawer" class="custom-plan-drawer" onclick="event.stopPropagation()">
+            <input
+              type="text"
+              id="customPlanInput"
+              autocomplete="off"
+              oninput="validateStep4()"
+              placeholder="Напиши, куда бы тебе хотелось... 💖"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-pink-200 text-sm font-medium text-slate-800 placeholder:text-pink-300 focus:outline-none focus:border-pink-400 focus:ring-2 focus:ring-pink-400/15 transition-all"
+            />
+          </div>
+        </div>
+      </div>
+
+      <button
+        id="step4NextBtn"
+        disabled
+        onclick="finishCard()"
+        class="btn-gradient w-full py-3.5 px-6 rounded-full font-semibold text-base flex items-center justify-center gap-2 cursor-pointer"
+      >
+        <span>Готово!</span>
+        <span>💞</span>
+      </button>
+    </section>
+
+    <!-- ==================== ШАГ 5 (ФИНАЛ): ИТОГИ + КУПОН НА ОБНИМАШКИ + TELEGRAM ==================== -->
+    <section id="step5" class="hidden main-card p-6 sm:p-7 text-center">
+      <!-- Праздничный бейдж с двумя переплетёнными сердечками -->
+      <div class="relative w-28 h-20 mx-auto mb-2 flex items-center justify-center">
+        <div class="absolute inset-1 rounded-full bg-gradient-to-tr from-pink-200/80 via-rose-200/70 to-amber-100/80 blur-md"></div>
+        <div class="relative flex items-center justify-center kitty-bob">
+          <svg viewBox="0 0 140 100" class="w-24 h-16 drop-shadow-sm">
+            <path d="M52 84 C52 84, 18 62, 18 40 C18 28, 28 21, 38 23 C44 24, 49 28, 52 33 C55 28, 60 24, 66 23 C76 21, 86 28, 86 40 C86 62, 52 84, 52 84 Z" fill="#f472b6" opacity="0.9"/>
+            <path d="M88 88 C88 88, 54 66, 54 44 C54 32, 64 25, 74 27 C80 28, 85 32, 88 37 C91 32, 96 28, 102 27 C112 25, 122 32, 122 44 C122 66, 88 88, 88 88 Z" fill="#fb7185" stroke="#fff1f2" stroke-width="2.5"/>
+          </svg>
+          <span class="absolute -top-1 left-2 text-base">✨</span>
+          <span class="absolute -top-1 right-2 text-base">💖</span>
+        </div>
+      </div>
+
+      <p class="text-[11px] font-bold tracking-[0.15em] text-pink-500 uppercase mb-1">
+        ПЛАН НА СЕГОДНЯ ✨
+      </p>
+      <h2 class="font-serif-display text-2xl sm:text-[26px] font-bold text-slate-900 leading-tight mb-4">
+        Ура! Сегодня наш день! 🥰💖
+      </h2>
+
+      <!-- Итоговая плашка -->
+      <div class="p-4 rounded-2xl bg-gradient-to-br from-pink-50/90 via-rose-50/70 to-purple-50/80 border border-pink-100 text-left space-y-2.5 mb-4">
+        <div class="flex items-start gap-2.5">
+          <span class="text-base leading-none mt-0.5">💬</span>
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-pink-500">Твоё слово</div>
+            <div id="finalWordText" class="text-sm font-semibold text-slate-800 mt-0.5"></div>
+          </div>
+        </div>
+        <div class="h-px bg-pink-200/60"></div>
+        <div class="flex items-start gap-2.5">
+          <span class="text-base leading-none mt-0.5">✨</span>
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-pink-500">План на сегодня</div>
+            <div id="finalPlanText" class="text-sm font-semibold text-slate-800 mt-0.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Интерактивный Купон на безлимитные обнимашки -->
+      <div id="hugCouponCard" class="hug-coupon p-4 mb-5 text-left">
+        <div class="coupon-notch-left"></div>
+        <div class="coupon-notch-right"></div>
+
+        <div id="couponStamp" class="hidden coupon-stamp">
+          АКТИВИРОВАНО 💖
+        </div>
+
+        <div class="flex items-start justify-between gap-2.5">
+          <div class="flex-1 min-w-0">
+            <div class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-amber-600 bg-amber-100/80 px-2 py-0.5 rounded-full mb-1">
+              <span>VIP-БОНУС</span>
+              <span>✨</span>
+            </div>
+            <div class="font-serif-display font-bold text-base text-slate-900 leading-snug">
+              Купон на безлимитные обнимашки 🎟️💞
+            </div>
+            <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
+              Действует сегодня и всегда при встрече • Без срока годности
+            </p>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-pink-400 to-rose-400 text-white flex items-center justify-center text-xl shrink-0 shadow-sm">
+            🫂
+          </div>
+        </div>
+
+        <button
+          id="activateCouponBtn"
+          type="button"
+          onclick="activateHugCoupon()"
+          class="mt-3 w-full py-2 px-4 rounded-xl bg-gradient-to-r from-amber-400 via-pink-400 to-rose-400 text-white font-semibold text-xs shadow-sm hover:opacity-95 active:scale-98 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+        >
+          <span>Активировать купон ✨</span>
+        </button>
+      </div>
+
+      <!-- Кнопки отправки ответа -->
+      <div class="space-y-2.5">
+        <button
+          onclick="sendAnswerToTelegram()"
+          class="btn-gradient w-full py-3.5 px-6 rounded-full font-semibold text-base flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span>Отправить ответ в Telegram 💌</span>
+        </button>
+
+        <button
+          onclick="copyFinalMessage()"
+          class="w-full py-3 px-5 rounded-full bg-pink-50/80 hover:bg-pink-100/80 text-pink-700 font-medium text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+        >
+          <span>Скопировать ответ вручную 📋</span>
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // Никнейм получателя в Telegram
+    const TELEGRAM_USERNAME = "Alibiderchi_ep";
+
+    // Варианты плана на сегодня (индексы 0..3 готовые, индекс 4 — свой вариант)
+    const PLANS = [
+      "Сходить в кино 🎬🍿",
+      "Сходить на выставку в Эрмитаж и поделать совместные фотки (или пофоткать друг друга отдельно для страниц) 📸🏛️",
+      "Посидеть у меня дома, посмотреть фильм и попить тёплый чай с вкусняшками ☕🍪🎬",
+      "Походить по ТЦ и мерить разную одежду 🛍️👗✨"
+    ];
+
+    let currentStep = 0;
+    let isYesSelected = false;
+    let isNoStolen = false;
+    let herSecretWord = "";
+    let selectedPlanIndex = null;
+    let isCouponActivated = false;
+
+    // Генерация парящих сердечек и искорок на фоне
+    function initFloatingHearts() {
+      const container = document.getElementById("floatingHeartsLayer");
+      const emojis = ["💖", "💕", "✨", "🌸", "💗", "💞", "🤍"];
+      const count = 20;
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "float-heart";
+        el.textContent = emojis[i % emojis.length];
+        el.style.left = `${Math.random() * 96}%`;
+        el.style.fontSize = `${14 + Math.random() * 14}px`;
+        el.style.animationDuration = `${9 + Math.random() * 11}s`;
+        el.style.animationDelay = `${-Math.random() * 15}s`;
+        el.style.setProperty("--sway", `${(Math.random() - 0.5) * 60}px`);
+        el.style.setProperty("--rot", `${(Math.random() - 0.5) * 50}deg`);
+        container.appendChild(el);
+      }
+    }
+    initFloatingHearts();
+
+    // Мягкие звуковые эффекты через Web Audio API
+    let audioCtx = null;
+    function playSoftTone(freq = 540, duration = 0.09, type = "sine") {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.25, audioCtx.currentTime + duration);
+
+        gain.gain.setValueAtTime(0.055, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    // 1. Открытие конверта с сургучной печатью
+    function openEnvelope() {
+      const sealBtn = document.getElementById("waxSealBtn");
+      if (sealBtn.classList.contains("seal-broken")) return;
+
+      playSoftTone(460, 0.14, "triangle");
+      sealBtn.classList.add("seal-broken");
+      document.getElementById("sealHint").style.opacity = "0";
+
+      const wrapper = document.getElementById("envelopeWrapper");
+      wrapper.classList.add("envelope-open");
+
+      setTimeout(() => {
+        playSoftTone(680, 0.16, "sine");
+        document.body.classList.add("pastel-bg");
+        const envScreen = document.getElementById("envelopeScreen");
+        envScreen.style.opacity = "0";
+
+        setTimeout(() => {
+          envScreen.classList.add("hidden");
+          const app = document.getElementById("appContainer");
+          app.classList.remove("hidden");
+          app.classList.add("flex");
+          goToStep(1);
+        }, 420);
+      }, 1350);
+    }
+
+    // Навигация по шагам (1..5)
+    function goToStep(stepNum) {
+      currentStep = stepNum;
+      playSoftTone(560, 0.08);
+
+      for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById(`step${i}`);
+        el.classList.add("hidden");
+        el.classList.remove("step-enter");
+      }
+
+      const target = document.getElementById(`step${stepNum}`);
+      target.classList.remove("hidden");
+      void target.offsetWidth;
+      target.classList.add("step-enter");
+
+      const backBtn = document.getElementById("backBtn");
+      const progressFill = document.getElementById("progressFill");
+      const stepCounter = document.getElementById("stepCounter");
+
+      if (stepNum === 1) {
+        backBtn.classList.add("hidden");
+        progressFill.style.width = "25%";
+        stepCounter.textContent = "1 / 4 💖";
+      } else if (stepNum === 2) {
+        backBtn.classList.remove("hidden");
+        progressFill.style.width = "50%";
+        stepCounter.textContent = "2 / 4 🥰";
+      } else if (stepNum === 3) {
+        backBtn.classList.remove("hidden");
+        progressFill.style.width = "75%";
+        stepCounter.textContent = "3 / 4 🤭";
+        setTimeout(() => document.getElementById("secretWordInput").focus(), 200);
+      } else if (stepNum === 4) {
+        backBtn.classList.remove("hidden");
+        progressFill.style.width = "100%";
+        stepCounter.textContent = "4 / 4 ✨";
+      } else if (stepNum === 5) {
+        backBtn.classList.remove("hidden");
+        progressFill.style.width = "100%";
+        stepCounter.textContent = "Ура! 💞";
+      }
+    }
+
+    function goPrevStep() {
+      if (currentStep > 1) {
+        document.getElementById("iosNotification").classList.remove("show");
+        goToStep(currentStep - 1);
+      }
+    }
+
+    // 2. Логика Шага 2: «Да» и убегающая с кошачьей лапкой кнопка «Нет»
+    function selectYesOption() {
+      isYesSelected = true;
+      playSoftTone(640, 0.1);
+
+      const yesBtn = document.getElementById("yesOptionBtn");
+      const circle = document.getElementById("yesRadioCircle");
+      const check = document.getElementById("yesCheckIcon");
+
+      yesBtn.classList.remove("border-pink-100", "bg-white");
+      yesBtn.classList.add("border-pink-400", "bg-pink-50/70");
+
+      circle.classList.remove("border-pink-200");
+      circle.classList.add("border-pink-500", "bg-pink-500");
+      check.classList.remove("hidden");
+
+      document.getElementById("step2NextBtn").disabled = false;
+    }
+
+    function triggerCatPawSteal() {
+      if (isNoStolen) return;
+      isNoStolen = true;
+      playSoftTone(360, 0.12, "triangle");
+
+      const paw = document.getElementById("catPaw");
+      const wrapper = document.getElementById("noOptionWrapper");
+
+      paw.classList.add("grabbing");
+
+      setTimeout(() => {
+        wrapper.classList.add("dragged-away");
+      }, 360);
+
+      setTimeout(() => {
+        wrapper.classList.add("collapsed");
+        if (!isYesSelected) {
+          selectYesOption();
+        }
+      }, 850);
+    }
+
+    // 3. Логика Шага 3: Секретное слово от неё
+    function submitSecretWord() {
+      const input = document.getElementById("secretWordInput");
+      const error = document.getElementById("wordError");
+      const val = input.value.trim();
+
+      if (!val) {
+        error.classList.remove("hidden");
+        input.focus();
+        playSoftTone(260, 0.12, "sawtooth");
+        return;
+      }
+
+      error.classList.add("hidden");
+      herSecretWord = val;
+      goToStep(4);
+    }
+
+    document.getElementById("secretWordInput").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitSecretWord();
+      }
+    });
+
+    // 4. Логика Шага 4: Выбор варианта на сегодня (включая «Свой вариант»)
+    function selectPlan(idx) {
+      selectedPlanIndex = idx;
+      playSoftTone(600, 0.09);
+
+      const cards = document.querySelectorAll(".plan-card");
+      cards.forEach((card, i) => {
+        const radio = card.querySelector(".plan-radio");
+        const icon = radio.querySelector("svg");
+
+        if (i === idx) {
+          card.classList.remove("border-pink-100/80", "bg-white");
+          card.classList.add("border-pink-400", "bg-pink-50/65");
+          radio.classList.remove("border-pink-200");
+          radio.classList.add("border-pink-500", "bg-pink-500");
+          icon.classList.remove("hidden");
+        } else {
+          card.classList.remove("border-pink-400", "bg-pink-50/65");
+          card.classList.add("border-pink-100/80", "bg-white");
+          radio.classList.remove("border-pink-500", "bg-pink-500");
+          radio.classList.add("border-pink-200");
+          icon.classList.add("hidden");
+        }
+      });
+
+      const drawer = document.getElementById("customPlanDrawer");
+      const customInput = document.getElementById("customPlanInput");
+      if (idx === 4) {
+        drawer.classList.add("open");
+        setTimeout(() => customInput.focus(), 180);
+      } else {
+        drawer.classList.remove("open");
+      }
+
+      validateStep4();
+    }
+
+    function validateStep4() {
+      const nextBtn = document.getElementById("step4NextBtn");
+      if (selectedPlanIndex === null) {
+        nextBtn.disabled = true;
+        return;
+      }
+      if (selectedPlanIndex === 4) {
+        const customVal = document.getElementById("customPlanInput").value.trim();
+        nextBtn.disabled = customVal.length === 0;
+      } else {
+        nextBtn.disabled = false;
+      }
+    }
+
+    document.getElementById("customPlanInput").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (!document.getElementById("step4NextBtn").disabled) {
+          finishCard();
+        }
+      }
+    });
+
+    function getResolvedPlanText() {
+      if (selectedPlanIndex === 4) {
+        const customVal = document.getElementById("customPlanInput").value.trim();
+        return `${customVal} ✍️✨`;
+      }
+      return PLANS[selectedPlanIndex] || "";
+    }
+
+    // 5. Переход на финал + салют + пуш-уведомление
+    function finishCard() {
+      if (selectedPlanIndex === null) return;
+      if (selectedPlanIndex === 4 && !document.getElementById("customPlanInput").value.trim()) return;
+
+      const chosenPlan = getResolvedPlanText();
+      document.getElementById("finalWordText").textContent = `«${herSecretWord}»`;
+      document.getElementById("finalPlanText").textContent = chosenPlan;
+      document.getElementById("iosPushSubtitle").textContent = `💖 ${chosenPlan}`;
+
+      goToStep(5);
+      launchHeartConfetti(34);
+
+      setTimeout(() => {
+        playSoftTone(780, 0.14, "sine");
+        document.getElementById("iosNotification").classList.add("show");
+      }, 450);
+    }
+
+    // Активация купона на безлимитные обнимашки
+    function activateHugCoupon() {
+      if (isCouponActivated) return;
+      isCouponActivated = true;
+
+      playSoftTone(720, 0.12, "triangle");
+      setTimeout(() => playSoftTone(900, 0.16, "sine"), 100);
+
+      const card = document.getElementById("hugCouponCard");
+      const stamp = document.getElementById("couponStamp");
+      const btn = document.getElementById("activateCouponBtn");
+
+      card.classList.add("activated");
+      stamp.classList.remove("hidden");
+
+      btn.disabled = true;
+      btn.className = "mt-3 w-full py-2 px-4 rounded-xl bg-pink-100/90 text-pink-700 font-semibold text-xs flex items-center justify-center gap-1.5 cursor-default";
+      btn.innerHTML = "<span>Купон активирован! Жду встречи 🫂💖</span>";
+
+      launchHeartConfetti(22);
+      showToast("Купон на обнимашки активирован! 🎟️💞");
+    }
+
+    // Формирование текста сообщения в Telegram
+    function buildTelegramMessage() {
+      const chosenPlan = getResolvedPlanText();
+      const couponNote = isCouponActivated
+        ? " И я уже активировала купон на безлимитные обнимашки 🎟️🫂💞"
+        : " И забираю свой купон на безлимитные обнимашки 🎟️🫂💞";
+      return `Привет! Вот моё слово: «${herSecretWord}» 💖 Мой выбор на сегодня: «${chosenPlan}» ✨${couponNote}`;
+    }
+
+    function sendAnswerToTelegram() {
+      const text = encodeURIComponent(buildTelegramMessage());
+      const tgUrl = `https://t.me/${TELEGRAM_USERNAME}?text=${text}`;
+      window.open(tgUrl, "_blank");
+    }
+
+    function copyFinalMessage() {
+      const msg = buildTelegramMessage();
+      const textarea = document.createElement("textarea");
+      textarea.value = msg;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast("Ответ скопирован! Вставь его в чат с @Alibiderchi_ep 💌");
+      } catch (err) {
+        showToast("Не удалось скопировать");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.classList.remove("opacity-0", "translate-y-3");
+      toast.classList.add("opacity-100", "translate-y-0");
+      setTimeout(() => {
+        toast.classList.remove("opacity-100", "translate-y-0");
+        toast.classList.add("opacity-0", "translate-y-3");
+      }, 2800);
+    }
+
+    function launchHeartConfetti(count = 34) {
+      const symbols = ["💖", "💕", "✨", "🥰", "🌸", "💌", "🥳", "💞"];
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece text-xl select-none";
+        piece.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+        const dist = 95 + Math.random() * 185;
+        piece.style.left = cx + "px";
+        piece.style.top = cy + "px";
+        piece.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+        piece.style.setProperty("--ty", `${Math.sin(angle) * dist - 55}px`);
+        piece.style.setProperty("--rot", `${(Math.random() - 0.5) * 360}deg`);
+
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 1500);
+      }
+    }
+  </script>
+</body>
+</html>
